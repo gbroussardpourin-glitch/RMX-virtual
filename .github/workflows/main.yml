@@ -1,0 +1,30 @@
+
+name: Build RMX Virtual
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Configure plugin
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile plugin
+        run: cmake --build build --config Release --parallel 2
+
+      - name: Upload AU and VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: RMX-Virtual-Mac
+          path: |
+            build/**/AU/*.component
+            build/**/VST3/*.vst3
+          if-no-files-found: error
